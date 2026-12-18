@@ -3,6 +3,14 @@ from abc import abstractmethod
 
 import numpy as np
 
+from common import check_pairs, get_logger, make_rng
+from uta import (DEFAULT_EPSILON, DEFAULT_N_PIECES, DEFAULT_SEED, CriteriaScale, UTAFunctions,
+                 check_values, increments_to_values, normalize_values, pair_differences)
+
+# Tolerance used to accept a solver output before projecting it on the UTA conventions.
+# Looser than uta.TOLERANCE: solvers return values that are only feasible up to ~1e-6 to 1e-9.
+SOLVER_TOLERANCE = 1e-4
+
 
 class BaseModel(object):
     """
@@ -166,31 +174,65 @@ class RandomExampleModel(BaseModel):
         return np.stack([u_1, u_2], axis=1) # Stacking utilities over cluster on axis 1
 
 
-class TwoClustersMIP(BaseModel):
-    """Skeleton of MIP you have to write as the first exercise.
-    You have to encapsulate your code within this class that will be called for evaluation.
+class UTAClusterModel(BaseModel):
+    """Common base of TwoClustersMIP and HeuristicModel: K UTA functions, one per cluster.
+
+    The shared part (input checks, criteria scale, predict_utility, interpretation helpers) is
+    written once here, so that both models produce utilities on the same scale and in the same
+    format. A child class only has to write `fit`, which must:
+
+    1. call `X, Y = self._prepare_fit(X, Y)` first (checks, scale of the criteria),
+    2. find the breakpoint values u_i^k(x_i^l), with its own method (MIP, heuristic...),
+    3. end with `self._set_solution(values=..., labels=..., **info)` and `return self`.
+
+    Rationale of every convention: `python/Socle_commun.pdf`.
+
+    Parameters
+    ----------
+    n_clusters: int
+        Number of clusters K.
+    n_pieces: int
+        Number of linear pieces L of each marginal utility.
+    epsilon: float
+        Margin: pair j is explained by cluster k when u_k(x^(j)) - u_k(y^(j)) >= epsilon.
+    seed: int
+        Seed of the local random generator (self.rng_), for reproducibility.
+    time_limit: float or None
+        Time budget of `fit` in seconds (None: no limit). evaluation.py sets none, so each model
+        must enforce its own.
+    verbose: bool
+        Print progress through `self.logger`.
+
+    Attributes (available after fit)
+    --------------------------------
+    uta_: uta.UTAFunctions
+        The fitted functions. uta_.values has shape (K, n, L + 1) and holds u_i^k(x_i^l).
+    labels_: np.ndarray or None
+        (P,) cluster assigned to each training pair by the model itself, when it has one.
+    fit_info_: dict
+        Free diagnostics of the fit (time, solver status, objective, iterations...).
     """
 
-    def __init__(self, n_pieces, n_clusters):
-        """Initialization of the MIP Variables
+    def __init__(self, n_clusters=2, n_pieces=DEFAULT_N_PIECES, epsilon=DEFAULT_EPSILON,
+                 seed=DEFAULT_SEED, time_limit=None, verbose=False):
+        if int(n_clusters) < 1 or int(n_pieces) < 1:
+            raise ValueError("n_clusters and n_pieces must be positive integers")
+        if epsilon < 0:
+            raise ValueError("epsilon must be non negative")
+        self.n_clusters = int(n_clusters)
+        self.n_pieces = int(n_pieces)
+        self.epsilon = float(epsilon)
+        self.seed = seed
+        self.time_limit = time_limit
+        self.verbose = verbose
+        self.logger = get_logger(type(self).__name__, verbose)
+        self.uta_ = None
+        self.labels_ = None
+        self.fit_info_ = {}
 
-        Parameters
-        ----------
-        n_pieces: int
-            Number of pieces for the utility function of each feature.
-        n_clusters: int
-            Number of clusters to implement in the MIP.
-        """
-        self.seed = 123
-        self.model = self.instantiate()
-
-    def instantiate(self):
-        """Instantiation of the MIP Variables - To be completed."""
-        # To be completed
-        return
-
+    # ------------------------------------------------------------------ to write in children
     def fit(self, X, Y):
-        """Estimation of the parameters - To be completed.
+        """Estimate the K utility functions from pairs X[j] > Y[j]. To write in each child.
 
         Parameters
         ----------
@@ -199,34 +241,134 @@ class TwoClustersMIP(BaseModel):
         Y: np.ndarray
             (n_samples, n_features) features of unchosen elements
         """
+        raise NotImplementedError(f"{type(self).__name__}.fit is not written yet")
 
-        # To be completed
-        return
+    # ------------------------------------------------------------------ helpers for fit
+    def _prepare_fit(self, X, Y):
+        """Check the pairs, learn the criteria scale and reset the random generator."""
+        X, Y = check_pairs(X, Y)
+        self.scale_ = CriteriaScale.from_pairs(X, Y)
+        self.rng_ = make_rng(self.seed)
+        self.uta_, self.labels_, self.fit_info_ = None, None, {}
+        return X, Y
+
+    def _set_solution(self, values=None, increments=None, labels=None, **info):
+        """Store the solution found by fit, after checking and cleaning it.
+
+        Give either `values` (K, n, L + 1) or `increments` (K, n, L). Solver outputs are first
+        checked against the UTA conventions with a loose tolerance (to catch modelling bugs),
+        then projected exactly on them (to remove solver noise).
+        """
+        if (values is None) == (increments is None):
+            raise ValueError("give exactly one of values and increments")
+        if values is None:
+            values = increments_to_values(np.asarray(increments, dtype=float))
+        values = np.asarray(values, dtype=float)
+        expected = (self.n_clusters, self.scale_.n_criteria, self.n_pieces + 1)
+        if values.shape != expected:
+            raise ValueError(f"values must have shape {expected}, got {values.shape}")
+        check_values(values, tol=SOLVER_TOLERANCE)
+        self.uta_ = UTAFunctions(normalize_values(values), self.scale_)
+        self.labels_ = None if labels is None else np.asarray(labels, dtype=int)
+        self.fit_info_.update(info)
+        return self
+
+    def _pair_differences(self, X, Y, basis="values"):
+        """Encoded differences D (P, n * (L + 1)) or (P, n * L): u_k(x_j) - u_k(y_j) = D[j] @ theta_k."""
+        return pair_differences(X, Y, self.n_pieces, self.scale_, basis)
+
+    # ------------------------------------------------------------------ shared outputs
+    @property
+    def is_fitted(self):
+        return self.uta_ is not None
 
     def predict_utility(self, X):
-        """Return Decision Function of the MIP for X. - To be completed.
+        """Return the utility of each alternative for each cluster.
 
-        Parameters:
-        -----------
+        Parameters
+        ----------
         X: np.ndarray
             (n_samples, n_features) list of features of elements
-        
+
         Returns
         -------
         np.ndarray:
             (n_samples, n_clusters) array of decision function value for each cluster.
         """
-        # To be completed
-        # Do not forget that this method is called in predict_preference (line 42) and therefor should return well-organized data for it to work.
-        return
+        if not self.is_fitted:
+            raise RuntimeError(f"{type(self).__name__} must be fitted before predict_utility")
+        return self.uta_.utility(X)
+
+    @property
+    def marginal_values(self):
+        """(K, n, L + 1) breakpoint values u_i^k(x_i^l)."""
+        return self.uta_.values
+
+    @property
+    def criteria_weights(self):
+        """(K, n) weight u_i^k(x_i^L) of each criterion in each cluster (rows sum to 1)."""
+        return self.uta_.weights
+
+    def describe(self, feature_names=None):
+        """Readable summary of the fitted functions (for logs, notebooks and the report)."""
+        if not self.is_fitted:
+            return f"{type(self).__name__} (not fitted)"
+        names = feature_names or [f"crit_{i}" for i in range(self.uta_.n_criteria)]
+        lines = [f"{type(self).__name__}: K={self.n_clusters}, L={self.n_pieces}, epsilon={self.epsilon:g}"]
+        for k in range(self.n_clusters):
+            weights = ", ".join(f"{n}={w:.2f}" for n, w in zip(names, self.criteria_weights[k]))
+            lines.append(f"  cluster {k}: {weights}")
+        return "\n".join(lines)
 
 
-class HeuristicModel(BaseModel):
-    """Skeleton of MIP you have to write as the first exercise.
-    You have to encapsulate your code within this class that will be called for evaluation.
+class TwoClustersMIP(UTAClusterModel):
+    """MIP learning the clusters and one UTA function per cluster at once (branch `mip`).
+
+    Uses the shared base UTAClusterModel: only `fit` has to be written. gurobipy must be
+    imported INSIDE fit, not at the top of this file, so that the rest of the project (heuristic,
+    tests) runs without a Gurobi license.
     """
 
-    def __init__(self, n_clusters=3, n_pieces=5):
+    def __init__(self, n_pieces=DEFAULT_N_PIECES, n_clusters=2, epsilon=DEFAULT_EPSILON,
+                 seed=DEFAULT_SEED, time_limit=300, verbose=False):
+        """Initialization of the MIP.
+
+        Parameters
+        ----------
+        n_pieces: int
+            Number of pieces for the utility function of each feature.
+        n_clusters: int
+            Number of clusters to implement in the MIP.
+        epsilon, seed, time_limit, verbose:
+            See UTAClusterModel. time_limit is a starting budget, to tune on the `mip` branch.
+        """
+        super().__init__(n_clusters=n_clusters, n_pieces=n_pieces, epsilon=epsilon, seed=seed,
+                         time_limit=time_limit, verbose=verbose)
+
+    def fit(self, X, Y):
+        """Estimation of the parameters - To be completed on the `mip` branch.
+
+        Parameters
+        ----------
+        X: np.ndarray
+            (n_samples, n_features) features of elements preferred to Y elements
+        Y: np.ndarray
+            (n_samples, n_features) features of unchosen elements
+        """
+        X, Y = self._prepare_fit(X, Y)
+        # To be completed: build and solve the MIP, then
+        # return self._set_solution(values=..., labels=..., status=..., objective=...)
+        raise NotImplementedError("TwoClustersMIP.fit is to be written on the mip branch")
+
+
+class HeuristicModel(UTAClusterModel):
+    """Scalable method learning the clusters and one UTA function per cluster (branch `heuristique`).
+
+    Uses the shared base UTAClusterModel: only `fit` has to be written.
+    """
+
+    def __init__(self, n_clusters=3, n_pieces=DEFAULT_N_PIECES, epsilon=DEFAULT_EPSILON,
+                 seed=DEFAULT_SEED, time_limit=300, verbose=False):
         """Initialization of the Heuristic Model.
 
         Parameters
@@ -235,19 +377,14 @@ class HeuristicModel(BaseModel):
             Number of clusters to learn. evaluation.py calls HeuristicModel(n_clusters=3).
         n_pieces: int
             Number of linear pieces of each marginal utility function.
+        epsilon, seed, time_limit, verbose:
+            See UTAClusterModel. time_limit is a starting budget, to tune on the `heuristique` branch.
         """
-        self.n_clusters = n_clusters
-        self.n_pieces = n_pieces
-        self.seed = 123
-        self.models = self.instantiate()
-
-    def instantiate(self):
-        """Instantiation of the MIP Variables"""
-        # To be completed
-        return
+        super().__init__(n_clusters=n_clusters, n_pieces=n_pieces, epsilon=epsilon, seed=seed,
+                         time_limit=time_limit, verbose=verbose)
 
     def fit(self, X, Y):
-        """Estimation of the parameters - To be completed.
+        """Estimation of the parameters - To be completed on the `heuristique` branch.
 
         Parameters
         ----------
@@ -256,22 +393,7 @@ class HeuristicModel(BaseModel):
         Y: np.ndarray
             (n_samples, n_features) features of unchosen elements
         """
-        # To be completed
-        return
-
-    def predict_utility(self, X):
-        """Return Decision Function of the MIP for X. - To be completed.
-
-        Parameters:
-        -----------
-        X: np.ndarray
-            (n_samples, n_features) list of features of elements
-        
-        Returns
-        -------
-        np.ndarray:
-            (n_samples, n_clusters) array of decision function value for each cluster.
-        """
-        # To be completed
-        # Do not forget that this method is called in predict_preference (line 42) and therefor should return well-organized data for it to work.
-        return
+        X, Y = self._prepare_fit(X, Y)
+        # To be completed, then
+        # return self._set_solution(values=... or increments=..., labels=..., iterations=...)
+        raise NotImplementedError("HeuristicModel.fit is to be written on the heuristique branch")

@@ -31,9 +31,23 @@ Le cours à consulter avant de coder le MIP ou l'heuristique est `S2_Slides_Synt
 linéaire d'UTA, slides 17 à 25). Attention aux deux coquilles de sa slide 25 (monotonie à l'envers, `>` au lieu de `>= epsilon`).
 Les rafraîchir : `powershell -ExecutionPolicy Bypass -File docs\cours\sync_slides.ps1` (script local, ignoré par git).
 
+## Socle commun (à lire avant de coder un modèle)
+
+Tout ce que le MIP et l'heuristique partagent est dans le socle, intégré dans master le 18/12/2026. Rapport complet et
+justification de chaque décision : `python/Socle_commun.pdf` (généré par `docs/socle/build_socle.py`).
+Résumé : `docs/notes/socle_commun.md`. Toute modification du socle passe par une pull request relue, tests verts.
+
 ## Arborescence
 
-- `python/models.py` : les modèles (c'est là que tout se passe)
+- `python/models.py` : `BaseModel` (profs, ne pas toucher), `UTAClusterModel` (classe mère commune du socle),
+  `TwoClustersMIP` et `HeuristicModel` (chacun n'écrit que `fit`)
+- `python/uta.py` : maths UTA sans solveur (points de cassure, échelle, encodage linéaire, contrôles, epsilon, big-M)
+- `python/common.py` : contrôle des paires, générateur aléatoire local, chronomètre, logs
+- `python/experiments.py` : chargement, découpage identique à `evaluation.py`, mesure, journal `results/runs.csv`, CLI
+- `python/synthetic.py` : données synthétiques à vérité connue
+- `python/diagnostics.py` : mesures qui utilisent Z (marge maximale par cluster). Jamais importé par un modèle
+- `python/plots.py` : figures communes (fonctions marginales)
+- `tests/` : tests pytest (`python -m pytest`), aussi lancés par GitHub Actions
 - `python/data.py` : `Dataloader` (charge X, Y et Z)
 - `python/metrics.py` : `PairsExplained` et `ClusterIntersection`
 - `evaluation.py` : script de notation utilisé par les profs
@@ -93,9 +107,10 @@ Trois branches : `heuristique` (Maxime), `mip`, `evaluation`. Répartition, règ
 Séances : 18 décembre 2026 et 18 janvier 2027. Date de l'oral non annoncée.
 Guide de projet (objectifs, rôles 1_MIP, 2_Heuristique, 3_Evaluation, calendrier, check de rendu) : `docs/guide/Guide_du_projet.pdf`.
 Guides détaillés dans le même dossier : `00_Comprendre_le_sujet`, `01_MIP`, `02_Heuristique`, `03_Evaluation`, `04_Rapport_et_oral` (PDF, générés par `build_guides.py`). À lire avant de coder ou de piloter une IA.
-Conventions UTA communes aux deux modèles, à respecter : L pièces égales sur [0, 1] (points de cassure l/L), normalisation
-`u_i(0) = 0` et `somme des u_i(1) = 1`, epsilon de départ environ 1e-3, big-M = 1 + epsilon (jamais 1000), interface
-`fit(X, Y)` et `predict_utility(X)` de forme (n_samples, n_clusters). Option : module partagé `python/uta.py` (sans solveur).
+Conventions UTA communes aux deux modèles, figées par le socle (`python/uta.py`) : L pièces égales sur [0, 1] (points
+de cassure l/L), normalisation `u_i(0) = 0` et `somme des u_i(1) = 1`, monotonie croissante, epsilon par défaut **1e-4**
+(et non 1e-3, voir Décisions), big-M = 1 + epsilon (jamais 1000), interface `fit(X, Y)` et `predict_utility(X)` de forme
+(n_samples, n_clusters) fournie par `UTAClusterModel`.
 
 ## Avancement
 
@@ -104,6 +119,7 @@ Conventions UTA communes aux deux modèles, à respecter : L pièces égales sur
 - [x] Environnement Python et licence Gurobi (poste de Maxime)
 - [x] Chargeur de paires pour les voitures (`python/cars_data.py`)
 - [x] Plan de l'heuristique et organisation d'équipe (`docs/notes/`)
+- [x] Socle commun : module UTA, classe mère, harnais d'expériences, données synthétiques, tests, CI (`python/Socle_commun.pdf`)
 - [ ] Formulation mathématique du MIP (dans `docs/rapport/`)
 - [ ] Implémentation de `TwoClustersMIP`
 - [ ] Validation sur `dataset_4`
@@ -116,3 +132,23 @@ Conventions UTA communes aux deux modèles, à respecter : L pièces égales sur
 ## Décisions prises
 
 Notez ici les choix de modélisation et leur justification (ex : formulation de l'objectif, valeur de epsilon, méthode d'initialisation de l'heuristique).
+
+Décisions du socle commun (détail et preuves dans `python/Socle_commun.pdf`) :
+
+- D1. Paramètres canoniques : tableau `values` (K, n, L+1) des `u_i^k(x_i^l)`. Les incréments (K, n, L) sont acceptés en
+  entrée de `_set_solution`, jamais stockés.
+- D2. Points de cassure l/L sur [0, 1], échelle apprise en `fit` (contient toujours [0, 1]), valeurs hors échelle
+  ramenées à la borne. Mesure : avec les vrais clusters, L = 5 et 10 expliquent toutes les paires, L = 3, 4, 6, 8 non
+  (données générées avec des points l/5).
+- D3, D4. Normalisation par cluster et monotonie croissante. Les catégoriels one-hot des voitures n'exigent pas d'exception.
+- D5. Utilité linéaire : `u_k(x_j) - u_k(y_j) = D[j] @ theta_k`, `D = pair_differences(...)`, colonnes i*(L+1)+l.
+- D6. epsilon = 1e-4 par défaut. Raison : marge maximale atteignable avec les vrais clusters et L = 5 = 0,00099 sur le
+  cluster le plus serré de dataset_4 (0,00242 sur dataset_10), donc 1e-3 est trop grand. Grille commune d'étude :
+  `uta.EPSILON_GRID`. Conseil MIP : IntFeasTol = 1e-9.
+- D7. big-M = `uta.big_m(epsilon)` = 1 + epsilon.
+- D8. `UTAClusterModel` : `_prepare_fit`, puis méthode propre, puis `_set_solution(values=..., labels=..., **infos)`.
+  time_limit = 300 s par défaut. gurobipy importé dans `fit` uniquement.
+- D9. Plafond de ClusterIntersection avec les vraies fonctions (synthétique) : 0,52 si paires tirées au hasard (K = 2),
+  1,00 si paires « disputées » (K = 2), 0,675 pour K = 3 « disputées ». Nos jeux n'ont aucune paire dominée.
+- E2. Jamais de `np.random.seed` dans un modèle : `self.rng_` (graine 123). `experiments.evaluation_split` = découpage
+  de `evaluation.py`.
