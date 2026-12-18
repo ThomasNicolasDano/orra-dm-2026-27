@@ -1,0 +1,20 @@
+# Lance les tests du socle commun à chaque push et pull request.
+# Pas de Gurobi ici : les tests qui en ont besoin se mettent d'eux-mêmes en "skipped".
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy scipy pandas matplotlib pytest
+      - run: python -m pytest

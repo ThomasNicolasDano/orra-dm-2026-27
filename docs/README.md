@@ -28,6 +28,10 @@ Guides du projet, dans `guide/` :
 Ils sont régénérés par `guide/build_guide.py` et `guide/build_guides.py` (kit de mise en page : `guide/guide_kit.py`).
 Il faut `pip install reportlab` et les polices Segoe UI de Windows. Les chiffres « repères » viennent de prototypes jetables : à refaire avec le vrai code.
 
+Socle commun : `../python/Socle_commun.pdf` (rapport autosuffisant, 12 pages : chaque décision commune, pourquoi,
+conséquences, où dans le code, et l'orchestration de la suite). Généré par `socle/build_socle.py`
+(`pip install reportlab`, polices Segoe UI sous Windows, Liberation ou DejaVu sous Linux).
+
 Notes de travail (dans `notes/`) :
 
 | Fichier | Contenu |
@@ -37,6 +41,7 @@ Notes de travail (dans `notes/`) :
 | `plan_heuristique.md` | Proposition de méthode pour `HeuristicModel`, alternatives et protocole de validation |
 | `organisation.md` | Répartition en trois branches, règles git, calendrier, check final avant rendu |
 | `installation.md` | Installation sous Windows, licence Gurobi, pièges rencontrés |
+| `socle_commun.md` | Résumé du socle commun et mode d'emploi rapide (le détail est dans le PDF) |
 | `slides_cours.md` | Guide des 7 cours (slides locales, hors git) et lien avec le projet, surtout le cours UTA |
 
 ## Attention : les PDF ne vont pas sur GitHub

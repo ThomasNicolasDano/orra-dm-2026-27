@@ -166,3 +166,6 @@ docs/cours/*
 docs/papiers/*
 !docs/cours/.gitkeep
 !docs/papiers/.gitkeep
+
+# Figures produites par les expériences (on ajoute à la main celles du rapport)
+results/figures/

@@ -22,6 +22,15 @@ Conséquences :
 3. dataset_4 a 5 fois plus de paires que dans le sujet. Un MIP avec une variable binaire par paire et par cluster
    fait 4000 binaires : plus difficile à résoudre que prévu, à tester tôt.
 
+4. **Aucune paire dominée** (aucune alternative meilleure sur tous les critères) et différences moyennes X − Y de
+   signes opposés d'un cluster à l'autre : les paires ont été choisies pour opposer les clusters.
+5. **Les données viennent de fonctions UTA à 5 pièces de points l/5.** Avec les vrais clusters, L = 5 et L = 10
+   expliquent toutes les paires ; L = 1, 2, 3, 4, 6, 8 non (`python python/diagnostics.py`).
+6. **La marge disponible est petite** : plus grande marge atteignable par cluster avec L = 5 : 0,00218 et 0,00099
+   (dataset_4), 0,00402, 0,00242 et 0,00360 (dataset_10). Un epsilon de 1e-3 est déjà trop grand pour dataset_4.
+7. Une seule fonction UTA pour toutes les paires a une marge maximale de −0,19 (dataset_4) et −0,22 (dataset_10) :
+   le clustering est indispensable.
+
 ## Jeu de données voitures (choice-learn, `load_car_preferences`)
 
 1. 4654 choix, chacun parmi 6 voitures. Chaque choix donne 5 paires (voiture choisie contre chacune des 5 autres),

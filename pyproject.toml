@@ -1,0 +1,11 @@
+# Configuration des outils de développement (pas un paquet installable).
+# Lancer les tests depuis la racine : python -m pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["python"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 110
+src = ["python", "tests"]

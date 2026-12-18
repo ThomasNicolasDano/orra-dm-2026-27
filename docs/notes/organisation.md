@@ -18,6 +18,18 @@ Le rapport et l'oral sont communs : chacun écrit la partie qui correspond à sa
 3. `config/env.yml` : quand on ajoute une librairie, le dire dans le groupe, car un seul fichier est partagé.
 4. Commits courts, messages clairs, `git pull` avant de commencer et `git push` à la fin de chaque séance de travail.
 
+## Socle commun
+
+Le code partagé (conventions UTA, classe mère `UTAClusterModel`, harnais d'expériences, données synthétiques, tests) a été
+développé sur la branche `socle-commun` puis intégré dans master le 18 décembre 2026. Justifications :
+`python/Socle_commun.pdf`. Règles :
+
+1. Toutes les branches partent de master **après** cette intégration. La branche `heuristique`, créée avant, fait
+   `git merge master`. Les branches `mip` et `evaluation` se créent avec `git switch -c mip master`.
+2. Toute modification de `python/uta.py`, `python/common.py`, `python/experiments.py`, `python/synthetic.py`, de la classe
+   `UTAClusterModel` ou de `tests/` passe par une pull request relue par un autre membre, avec `python -m pytest` vert.
+3. Chaque chiffre du rapport vient de `python/experiments.py` et figure dans `results/runs.csv`.
+
 ## Flux git
 
 ```
@@ -50,7 +62,7 @@ Le jalon dur : arriver le 18 janvier avec les deux modèles qui tournent. Le dé
 
 ## Check final avant rendu
 
-1. Clone neuf du dépôt, environnement recréé, `python evaluation.py data` passe de bout en bout.
+1. Clone neuf du dépôt, environnement recréé, `python -m pytest` vert, `python evaluation.py data` passe de bout en bout.
 2. Toute nouvelle librairie est dans `config/env.yml`.
 3. Le rapport pose clairement variables, contraintes et objectif du MIP avec les notations du sujet.
 4. Le code ne contient aucune valeur propre à nos données (les profs testent sur un autre jeu).
