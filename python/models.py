@@ -226,9 +226,18 @@ class HeuristicModel(BaseModel):
     You have to encapsulate your code within this class that will be called for evaluation.
     """
 
-    def __init__(self):
+    def __init__(self, n_clusters=3, n_pieces=5):
         """Initialization of the Heuristic Model.
+
+        Parameters
+        ----------
+        n_clusters: int
+            Number of clusters to learn. evaluation.py calls HeuristicModel(n_clusters=3).
+        n_pieces: int
+            Number of linear pieces of each marginal utility function.
         """
+        self.n_clusters = n_clusters
+        self.n_pieces = n_pieces
         self.seed = 123
         self.models = self.instantiate()
 

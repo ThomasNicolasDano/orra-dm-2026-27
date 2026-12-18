@@ -38,7 +38,7 @@ d'étudier l'effet de `ε` et de recommander une valeur.
 - Lancement : `python evaluation.py data` (le chemin vers le dossier de données est passé en argument).
 - `TwoClustersMIP(n_clusters=2, n_pieces=5)` puis `fit(X, Y)` sur `dataset_4`.
 - `HeuristicModel(n_clusters=3)` puis `fit` sur 80 % de `dataset_10`, test sur les 20 % restants.
-  Attention : le squelette actuel de `HeuristicModel.__init__` ne prend pas `n_clusters`, il faudra l'ajouter.
+  `HeuristicModel.__init__(n_clusters=3, n_pieces=5)` accepte maintenant ces arguments (corrigé sur la branche `heuristique`).
 - `predict_utility(X)` doit renvoyer un `np.ndarray` de forme `(n_samples, n_clusters)`.
 - Ne pas modifier les signatures attendues par `evaluation.py`, `metrics.py` et `BaseModel`.
 - Les profs relancent avec deux autres jeux de test : pas de valeurs codées en dur propres à nos données.
@@ -47,7 +47,22 @@ d'étudier l'effet de `ε` et de recommander une valeur.
 
 - En session cloud, `pip install gurobipy` donne une licence restreinte (2000 variables / 2000 contraintes) :
   OK pour de petits tests, insuffisant pour les grosses instances. Les gros runs se font en local avec la licence académique.
-- Python 3.12, numpy, gurobi 11 (voir `config/env.yml`).
+- Sous Windows, `config/env.yml` (export macOS) ne s'installe pas : utiliser `config/env_windows.yml`.
+  Guide pas à pas dans `docs/notes/installation.md`.
+- Poste de Maxime : environnement conda `cs_td` (Python 3.12, numpy 2.5, scipy, pandas, gurobipy 13.0.4, choice-learn 1.3.3),
+  licence académique active jusqu'au 22/09/2027. La licence est pour Gurobi **13** : ne pas mettre à jour `gurobipy` en 14.
+- Interpréteur : `C:\Users\maxim\anaconda3_V2\envs\cs_td\python.exe`. Sous Windows, éviter `conda run` et les symboles
+  `<` `>` dans les commandes pip (interprétés comme redirections par `cmd`).
+- Les gros runs sont possibles en local sur 22 coeurs et 15 Go de RAM.
+
+## Constats sur les données (détails dans `docs/notes/constats_donnees.md`)
+
+- dataset_4 : 2000 paires, 4 critères, 2 clusters (le sujet annonce 400 paires). dataset_10 : 40 002 paires, 10 critères, 3 clusters.
+- Voitures : 23 270 paires après transformation (`python/cars_data.py`). 20 % des paires ont des critères numériques
+  identiques (voitures jumelles qui ne diffèrent que par type et fuel) : plafond de 80 % de paires expliquées sans type ni fuel.
+- Séparer apprentissage et test des voitures par choix, pas par paire.
+- `ClusterIntersection` est un indice de Rand (insensible à la numérotation). `predict_cluster` compare les différences
+  d'utilité entre clusters : les utilités doivent être sur la même échelle.
 
 ## Conventions
 
@@ -62,10 +77,19 @@ d'étudier l'effet de `ε` et de recommander une valeur.
 - Claude travaille sur des branches `claude/...` ; on relit puis on merge.
 - Commits courts et explicites, en français.
 
+## Organisation
+
+Trois branches : `heuristique` (Maxime), `mip`, `evaluation`. Répartition, règles git et calendrier :
+`docs/notes/organisation.md`. Plan technique de l'heuristique : `docs/notes/plan_heuristique.md`.
+Séances : 18 décembre 2026 et 18 janvier 2027. Date de l'oral non annoncée.
+
 ## Avancement
 
 À mettre à jour au fil du projet.
 
+- [x] Environnement Python et licence Gurobi (poste de Maxime)
+- [x] Chargeur de paires pour les voitures (`python/cars_data.py`)
+- [x] Plan de l'heuristique et organisation d'équipe (`docs/notes/`)
 - [ ] Formulation mathématique du MIP (dans `docs/rapport/`)
 - [ ] Implémentation de `TwoClustersMIP`
 - [ ] Validation sur `dataset_4`

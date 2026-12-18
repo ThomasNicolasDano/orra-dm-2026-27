@@ -1,0 +1,17 @@
+name: cs_td
+channels:
+  - defaults
+dependencies:
+  - python=3.12
+  - numpy
+  - scipy
+  - pandas
+  - matplotlib
+  - ipykernel
+  - pip
+  - pip:
+      # La version de gurobipy doit correspondre a celle de la licence academique.
+      # En decembre 2026 la licence obtenue est valable pour Gurobi 13 : si l'erreur
+      # "license is for version 13.0" apparait, garder cette contrainte.
+      - gurobipy~=13.0
+      - choice-learn

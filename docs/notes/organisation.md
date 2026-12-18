@@ -1,0 +1,55 @@
+# Organisation de l'équipe
+
+## Répartition en trois branches
+
+| Branche | Responsable | Périmètre | Fichiers principaux |
+|---|---|---|---|
+| `heuristique` | Maxime | `HeuristicModel`, jeu voitures, figures et analyse des clusters | `python/models.py` (classe HeuristicModel), `python/cars_data.py` |
+| `mip` | coéquipier 1 | formulation et code de `TwoClustersMIP`, étude de epsilon | `python/models.py` (classe TwoClustersMIP), `docs/rapport/` (partie MIP) |
+| `evaluation` | coéquipier 2 | validation, comparaisons, métriques en plus, figures, squelette du rapport et des slides | `evaluation.py`, `python/metrics.py`, `notebooks/`, `docs/rapport/` |
+
+Le rapport et l'oral sont communs : chacun écrit la partie qui correspond à sa branche, le coéquipier 2 assemble.
+
+## Éviter les conflits
+
+1. `python/models.py` est touché par deux personnes (MIP et heuristique). Chacun reste **dans sa classe** et ne reformate
+   pas le reste du fichier. Si un code commun est utile, le mettre dans un nouveau fichier (comme `cars_data.py`).
+2. Ne pas modifier les signatures attendues par `evaluation.py`, `metrics.py` et `BaseModel` sans prévenir les deux autres.
+3. `config/env.yml` : quand on ajoute une librairie, le dire dans le groupe, car un seul fichier est partagé.
+4. Commits courts, messages clairs, `git pull` avant de commencer et `git push` à la fin de chaque séance de travail.
+
+## Flux git
+
+```
+master   (toujours propre, passe evaluation.py)
+  ├─ heuristique
+  ├─ mip
+  └─ evaluation
+```
+
+1. Travailler sur sa branche. Pousser souvent : `git push -u origin <branche>` la première fois, ensuite `git push`.
+2. Quand une étape est stable (le code tourne, `evaluation.py` ne plante pas), l'intégrer dans master. Le plus simple est
+   une pull request sur GitHub, relue par un autre membre.
+3. Après chaque intégration dans master, les deux autres font `git merge master` dans leur branche pour rester à jour.
+4. Les PDF du cours et des articles ne vont jamais sur GitHub (le dépôt est public, la règle est dans `.gitignore`).
+   Chacun garde sa copie dans `docs/cours/` et `docs/papiers/`.
+
+## Calendrier
+
+Séances encadrées : **18 décembre 2026** (déjà passée) et **18 janvier 2027** (8h15 à 11h30). La date de l'oral n'est
+pas encore annoncée : à surveiller sur Edunao.
+
+| Période | Objectif |
+|---|---|
+| jusqu'au 31 décembre | première version de chaque branche : MIP formulé et codé sur dataset_4, heuristique qui tourne, validation prête |
+| 2 au 11 janvier | intégration dans master, `evaluation.py` complet, résultats sur dataset_10 et voitures, étude de epsilon |
+| 12 au 17 janvier | rapport et slides, nettoyage du code, test à froid depuis un clone neuf |
+| 18 janvier | séance : dernières questions aux profs, vérification finale |
+
+## Check final avant rendu
+
+1. Clone neuf du dépôt, environnement recréé, `python evaluation.py data` passe de bout en bout.
+2. Toute nouvelle librairie est dans `config/env.yml`.
+3. Le rapport pose clairement variables, contraintes et objectif du MIP avec les notations du sujet.
+4. Le code ne contient aucune valeur propre à nos données (les profs testent sur un autre jeu).
+5. Aucun PDF du cours dans le dépôt.
