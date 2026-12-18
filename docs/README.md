@@ -17,7 +17,9 @@ Ajoutez une ligne ici à chaque nouveau fichier, pour que tout le monde (Claude 
 |---|---|
 | | |
 
-## Attention
+## Attention : les PDF ne vont pas sur GitHub
 
-Le repo GitHub est **public**. N'y mettez pas les supports du prof ni des articles payants
-(droits d'auteur) tant que le repo n'est pas passé en privé.
+Le repo est un fork public et ne peut pas devenir privé. Le contenu de `cours/` et de `papiers/`
+est donc ignoré par git (voir `.gitignore`) : on peut y déposer les fichiers en local, mais ils
+ne partent jamais sur GitHub. Seuls les résumés écrits avec nos mots, dans le tableau ci-dessus,
+sont versionnés. Chacun garde sa copie des PDF de son côté.

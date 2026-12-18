@@ -24,7 +24,7 @@ Livrables :
 - `data/dataset_4`, `data/dataset_10` : données synthétiques (git-lfs). `Z` = vrai cluster, **interdit pour l'apprentissage**, uniquement pour vérifier
 - `notebooks/` : exemples fournis (`example.ipynb`, `loading_cars_data.ipynb`)
 - `config/env.yml` : environnement conda `cs_td`. Toute nouvelle librairie doit y être ajoutée
-- `docs/` : cours, papiers, rapport, notes (voir `docs/README.md`)
+- `docs/` : cours, papiers, rapport, notes (voir `docs/README.md`). Les PDF de `docs/cours/` et `docs/papiers/` sont ignorés par git (repo public) : s'ils sont absents de la session, se fier aux résumés de `docs/README.md` ou demander à l'utilisateur de les renvoyer
 
 ## Contraintes imposées par l'évaluation
 
