@@ -92,6 +92,7 @@ Trois branches : `heuristique` (Maxime), `mip`, `evaluation`. Répartition, règ
 `docs/notes/organisation.md`. Plan technique de l'heuristique : `docs/notes/plan_heuristique.md`.
 Séances : 18 décembre 2026 et 18 janvier 2027. Date de l'oral non annoncée.
 Guide de projet (objectifs, rôles 1_MIP, 2_Heuristique, 3_Evaluation, calendrier, check de rendu) : `docs/guide/Guide_du_projet.pdf`.
+Guides détaillés dans le même dossier : `00_Comprendre_le_sujet`, `01_MIP`, `02_Heuristique`, `03_Evaluation`, `04_Rapport_et_oral` (PDF, générés par `build_guides.py`). À lire avant de coder ou de piloter une IA.
 Conventions UTA communes aux deux modèles, à respecter : L pièces égales sur [0, 1] (points de cassure l/L), normalisation
 `u_i(0) = 0` et `somme des u_i(1) = 1`, epsilon de départ environ 1e-3, big-M = 1 + epsilon (jamais 1000), interface
 `fit(X, Y)` et `predict_utility(X)` de forme (n_samples, n_clusters). Option : module partagé `python/uta.py` (sans solveur).

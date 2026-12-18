@@ -18,8 +18,15 @@ Ajoutez une ligne ici à chaque nouveau fichier, pour que tout le monde (Claude 
 | `cours/Projet_ORRA_2026_27.pdf` | Sujet officiel (Auriau, Mousseau, 4 p.) : notations imposées, les trois étapes (MIP, implémentation sur dataset_4 avec étude de epsilon, heuristique sur les voitures), livrables et métriques. |
 | `papiers/Jacquet-Lagreze_Siskos_EJOR_1982.pdf` | Article fondateur de la méthode UTA (EJOR 1982, 14 p.) : utilités marginales linéaires par morceaux estimées par programmation linéaire, avec variables d'erreur et analyse post-optimale. |
 
-Guide du projet (3 pages, à lire en premier) : `guide/Guide_du_projet.pdf`. Il est régénéré par `guide/build_guide.py`
-(nécessite `pip install reportlab` et les polices Segoe UI de Windows).
+Guides du projet, dans `guide/` :
+
+- `Guide_du_projet.pdf` : vue d'ensemble (3 pages), à lire en premier.
+- `00_Comprendre_le_sujet.pdf` : ce qu'on modélise, notations, métriques, données, pièges.
+- `01_MIP.pdf`, `02_Heuristique.pdf`, `03_Evaluation.pdf` : un guide par rôle (objectif, choix de modélisation, étapes avec rôle de chacune, pièges, repères, comment piloter une IA).
+- `04_Rapport_et_oral.pdf` : structure du rapport, préparation de l'oral.
+
+Ils sont régénérés par `guide/build_guide.py` et `guide/build_guides.py` (kit de mise en page : `guide/guide_kit.py`).
+Il faut `pip install reportlab` et les polices Segoe UI de Windows. Les chiffres « repères » viennent de prototypes jetables : à refaire avec le vrai code.
 
 Notes de travail (dans `notes/`) :
 
