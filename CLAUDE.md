@@ -22,6 +22,15 @@ Les lire avant de toucher au MIP ou à l'heuristique : les notations du sujet (K
 `u_i^k(x_i^l)`) sont imposées et doivent se retrouver dans le code et le rapport. Le sujet demande aussi
 d'étudier l'effet de `ε` et de recommander une valeur.
 
+## Slides du cours
+
+Les 7 cours (V. Mousseau, annotés « So What ») sont copiés en local dans `docs/cours/slides/`, avec leur texte extrait
+dans `docs/cours/slides/texte/` (chercher dedans avec Grep plutôt que de lire les PDF). Ils sont **ignorés par git** et
+absents des sessions cloud. Guide de lecture et lien avec le projet : `docs/notes/slides_cours.md`.
+Le cours à consulter avant de coder le MIP ou l'heuristique est `S2_Slides_Synthesis_Criterion_MAVT_UTA` (programme
+linéaire d'UTA, slides 17 à 25). Attention aux deux coquilles de sa slide 25 (monotonie à l'envers, `>` au lieu de `>= epsilon`).
+Les rafraîchir : `powershell -ExecutionPolicy Bypass -File docs\cours\sync_slides.ps1` (script local, ignoré par git).
+
 ## Arborescence
 
 - `python/models.py` : les modèles (c'est là que tout se passe)
@@ -51,8 +60,8 @@ d'étudier l'effet de `ε` et de recommander une valeur.
   Guide pas à pas dans `docs/notes/installation.md`.
 - Poste de Maxime : environnement conda `cs_td` (Python 3.12, numpy 2.5, scipy, pandas, gurobipy 13.0.4, choice-learn 1.3.3),
   licence académique active jusqu'au 22/09/2027. La licence est pour Gurobi **13** : ne pas mettre à jour `gurobipy` en 14.
-- Interpréteur : `C:\Users\maxim\anaconda3_V2\envs\cs_td\python.exe`. Sous Windows, éviter `conda run` et les symboles
-  `<` `>` dans les commandes pip (interprétés comme redirections par `cmd`).
+- Interpréteur : celui de l'environnement conda `cs_td` (le retrouver avec `conda env list`). Sous Windows, éviter
+  `conda run` et les symboles `<` `>` dans les commandes pip (interprétés comme redirections par `cmd`).
 - Les gros runs sont possibles en local sur 22 coeurs et 15 Go de RAM.
 
 ## Constats sur les données (détails dans `docs/notes/constats_donnees.md`)

@@ -27,6 +27,7 @@ Notes de travail (dans `notes/`) :
 | `plan_heuristique.md` | Proposition de méthode pour `HeuristicModel`, alternatives et protocole de validation |
 | `organisation.md` | Répartition en trois branches, règles git, calendrier, check final avant rendu |
 | `installation.md` | Installation sous Windows, licence Gurobi, pièges rencontrés |
+| `slides_cours.md` | Guide des 7 cours (slides locales, hors git) et lien avec le projet, surtout le cours UTA |
 
 ## Attention : les PDF ne vont pas sur GitHub
 
