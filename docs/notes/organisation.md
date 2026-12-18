@@ -41,10 +41,12 @@ pas encore annoncée : à surveiller sur Edunao.
 
 | Période | Objectif |
 |---|---|
-| jusqu'au 31 décembre | première version de chaque branche : MIP formulé et codé sur dataset_4, heuristique qui tourne, validation prête |
-| 2 au 11 janvier | intégration dans master, `evaluation.py` complet, résultats sur dataset_10 et voitures, étude de epsilon |
-| 12 au 17 janvier | rapport et slides, nettoyage du code, test à froid depuis un clone neuf |
-| 18 janvier | séance : dernières questions aux profs, vérification finale |
+| 19 décembre au 5 janvier | première version de chaque branche : MIP codé sur dataset_4 (pe et ci mesurés), heuristique qui tourne sur dataset_10, pipeline d'évaluation et chargement des voitures |
+| 5 au 17 janvier | comparaison MIP contre heuristique sur dataset_4, étude de epsilon, rédaction du rapport, intégration dans master, tests à froid depuis un clone neuf |
+| 18 janvier | séance : analyse des voitures, slides, 30 minutes de restitution croisée (chacun explique les trois parties), vérification finale |
+
+Le jalon dur : arriver le 18 janvier avec les deux modèles qui tournent. Le détail des rôles et des conventions communes
+(points de cassure, normalisation, epsilon, big-M) est dans le PDF `docs/guide/Guide_du_projet.pdf`.
 
 ## Check final avant rendu
 

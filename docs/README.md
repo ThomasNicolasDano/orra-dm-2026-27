@@ -18,6 +18,9 @@ Ajoutez une ligne ici à chaque nouveau fichier, pour que tout le monde (Claude 
 | `cours/Projet_ORRA_2026_27.pdf` | Sujet officiel (Auriau, Mousseau, 4 p.) : notations imposées, les trois étapes (MIP, implémentation sur dataset_4 avec étude de epsilon, heuristique sur les voitures), livrables et métriques. |
 | `papiers/Jacquet-Lagreze_Siskos_EJOR_1982.pdf` | Article fondateur de la méthode UTA (EJOR 1982, 14 p.) : utilités marginales linéaires par morceaux estimées par programmation linéaire, avec variables d'erreur et analyse post-optimale. |
 
+Guide du projet (3 pages, à lire en premier) : `guide/Guide_du_projet.pdf`. Il est régénéré par `guide/build_guide.py`
+(nécessite `pip install reportlab` et les polices Segoe UI de Windows).
+
 Notes de travail (dans `notes/`) :
 
 | Fichier | Contenu |
