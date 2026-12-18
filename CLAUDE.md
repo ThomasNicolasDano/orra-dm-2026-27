@@ -15,6 +15,13 @@ Livrables :
 3. Un rapport : variables, contraintes et objectif du MIP clairement posés, démarche, résultats, pistes abandonnées.
 4. Une présentation orale.
 
+## Documents de référence
+
+Le sujet officiel et l'article UTA (1982) sont résumés dans `docs/notes/synthese_documents.md`.
+Les lire avant de toucher au MIP ou à l'heuristique : les notations du sujet (K, n, L, P, indices k, i, j, l,
+`u_i^k(x_i^l)`) sont imposées et doivent se retrouver dans le code et le rapport. Le sujet demande aussi
+d'étudier l'effet de `ε` et de recommander une valeur.
+
 ## Arborescence
 
 - `python/models.py` : les modèles (c'est là que tout se passe)
