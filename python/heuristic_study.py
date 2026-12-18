@@ -21,6 +21,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import metrics  # noqa: E402
 from experiments import ROOT, evaluation_split, load_dataset  # noqa: E402
 from heuristic import alternate, fit_cluster_lp, kmeans_directions, separability  # noqa: E402
+from models import HeuristicModel  # noqa: E402
+from synthetic import generate_pairs  # noqa: E402
 from uta import DEFAULT_EPSILON, pair_differences  # noqa: E402
 
 EPS = DEFAULT_EPSILON
@@ -44,6 +46,17 @@ def fit_soft_margin(D, nu=0.01):
     A_eq = sparse.csr_matrix(np.concatenate([np.ones(m), [0], np.zeros(n)])[None, :])
     res = linprog(cost, A_ub=A, b_ub=np.zeros(n), A_eq=A_eq, b_eq=[1], method="highs",
                   bounds=[(0, None)] * m + [(None, None)] + [(0, None)] * n)
+    return res.x[:m]
+
+
+def fit_discriminant(D_own, D_other):
+    """Variant tried for K = 2: my pairs must be explained, the other group's pairs reversed."""
+    A = np.vstack([D_own, -D_other])
+    n, m = A.shape
+    A_ub = sparse.hstack([sparse.csr_matrix(-A), -sparse.eye(n)]).tocsr()
+    A_eq = sparse.csr_matrix(np.concatenate([np.ones(m), np.zeros(n)])[None, :])
+    res = linprog(np.concatenate([np.zeros(m), np.ones(n)]), A_ub=A_ub, b_ub=np.full(n, -EPS),
+                  A_eq=A_eq, b_eq=[1], bounds=(0, None), method="highs")
     return res.x[:m]
 
 
@@ -129,6 +142,23 @@ def main():
         log(name, f"V3 {len(runs)} départs, choix par séparabilité", best["thetas"], D, Z, tr, te,
             sum(r["seconds"] for r in runs))
 
+        if K == 2:
+            t = time.time()
+            labels = lab.copy()
+            for _ in range(20):
+                thetas = np.array([fit_discriminant(Dtr[labels == k], Dtr[labels != k]) for k in range(K)])
+                new = np.argmax(Dtr @ thetas.T, axis=1)
+                if np.mean(new != labels) <= 1e-3:
+                    break
+                labels = new
+            log(name, "Piste écartée : LP discriminant", thetas, D, Z, tr, te, time.time() - t)
+
+        t = time.time()
+        model = HeuristicModel(n_clusters=K).fit(Xtr, Ytr)
+        log(name, "V5 finale : portefeuille + paires expliquées puis séparabilité",
+            model.uta_.increments.reshape(K, -1), D, Z, tr, te, time.time() - t,
+            f"{len(model.fit_info_['runs'])} départs")
+
         if name == "dataset_10":
             t = time.time()
             thetas, _, _ = alternate_with(fit_soft_margin, Dtr, lab, K)
@@ -143,14 +173,29 @@ def main():
         truth = [fit_cluster_lp(Dtr[Ztr == k], EPS) for k in range(K)]
         log(name, "Référence : vraie partition", truth, D, Z, tr, te, time.time() - t, "utilise Z, plafond")
 
+    # Robustness on new synthetic data (2000 pairs, n = 4, K = 2, like dataset_4)
+    synth = []
+    for seed in range(6):
+        X, Y, Z, _ = generate_pairs(2000, 4, 2, seed=seed)
+        D = pair_differences(X, Y, 5, basis="increments")
+        rng = np.random.default_rng(0)
+        runs = [alternate(D, kmeans_directions(X, Y, 2, rng), 2, EPS) for _ in range(3)]
+        best = max(runs, key=lambda r: separability(D, r[1], 2))
+        final = HeuristicModel(n_clusters=2).fit(X, Y)
+        synth.append((scores(best[0], D, Z)[1], float(CI(final.predict_cluster(X, Y), Z))))
+        rows.append(dict(dataset=f"synthétique {seed}", version="V3 contre V5", train_pe="", train_ci="",
+                         test_pe="", test_ci="", seconds="",
+                         note=f"ci V3 {synth[-1][0]:.3f} ; ci V5 {synth[-1][1]:.3f}"))
+        print(rows[-1], flush=True)
+
     with open(CSV, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
-    figures(rows, traces, crit)
+    figures(rows, traces, crit, synth)
 
 
-def figures(rows, traces, crit):
+def figures(rows, traces, crit, synth):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -187,6 +232,20 @@ def figures(rows, traces, crit):
     axes[0].set_ylabel("ci (apprentissage)")
     fig.tight_layout()
     fig.savefig(os.path.join(FIG_DIR, "critere.png"), dpi=200)
+
+    # 3. V3 (k-means restarts) against V5 (portfolio) on new synthetic data
+    fig, ax = plt.subplots(figsize=(7.2, 2.4))
+    x = np.arange(len(synth))
+    ax.bar(x - 0.2, [a for a, _ in synth], width=0.36, color=GREY, label="V3 : départs k-means")
+    ax.bar(x + 0.2, [b for _, b in synth], width=0.36, color=BLUE, label="V5 : portefeuille de départs")
+    ax.set_xticks(x, [f"jeu {i}" for i in x])
+    ax.set_ylabel("ci")
+    ax.set_ylim(0.4, 1.0)
+    ax.axhline(0.5, color="#bbbbbb", lw=1, ls="--")
+    ax.legend(frameon=False, ncols=2, loc="upper left", bbox_to_anchor=(0, 1.18))
+    ax.grid(axis="y", alpha=0.25)
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG_DIR, "synthetique.png"), dpi=200)
     print("figures written in", FIG_DIR)
 
 

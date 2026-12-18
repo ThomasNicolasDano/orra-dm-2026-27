@@ -1,0 +1,4 @@
+date,commit,dataset,model,n_clusters,n_pieces,epsilon,seed,n_train,n_test,fit_seconds,train_pairs_explained,train_cluster_intersection,train_min_margin_share,test_pairs_explained,test_cluster_intersection,test_min_margin_share,note
+2026-12-18T21:37:12,cd42a00+,dataset_10,HeuristicModel,3,5,0.0001,123,32001,8001,245.843,1.0,0.959094,1.0,0.997625,0.959105,0.9975,"V5 finale, machine non chargée"
+2026-12-18T21:37:18,cd42a00+,dataset_4,HeuristicModel,2,5,0.0001,123,1600,400,5.396,1.0,0.996255,1.0,0.985,0.995,0.985,V5 finale
+2026-12-18T21:41:57,cd42a00+,dataset_10,HeuristicModel,3,5,0.0001,123,32001,8001,237.036,1.0,0.975708,1.0,0.996625,0.978592,0.996625,"V5 finale, départs aléatoires seulement si k-means répété"

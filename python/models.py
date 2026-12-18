@@ -364,8 +364,8 @@ class TwoClustersMIP(UTAClusterModel):
 class HeuristicModel(UTAClusterModel):
     """k-means where the centre of a cluster is a UTA function (branch `heuristique`).
 
-    1. Initialise the clusters, alternately by k-means on the directions of X - Y and by K random
-       UTA functions (a portfolio of different starting points).
+    1. Initialise the clusters by k-means on the directions of X - Y; when a k-means start repeats
+       one already tried, use K random UTA functions instead (diverse starting points).
     2. Alternate: one UTA linear program per cluster, then each pair goes to the cluster with
        the largest margin u_k(x) - u_k(y).
     3. Restart from n_init initialisations (within time_limit) and keep the run that explains the
@@ -397,7 +397,7 @@ class HeuristicModel(UTAClusterModel):
         self.n_init = n_init
         self.max_iter = max_iter
 
-    def fit(self, X, Y):
+    def fit(self, X, Y, groups=None):
         """Estimation of the parameters.
 
         Parameters
@@ -406,10 +406,14 @@ class HeuristicModel(UTAClusterModel):
             (n_samples, n_features) features of elements preferred to Y elements
         Y: np.ndarray
             (n_samples, n_features) features of unchosen elements
+        groups: np.ndarray or None
+            (n_samples,) optional id of the decision maker of each pair (cars: the choice id).
+            Pairs with the same id are always put in the same cluster. None: pairs are independent
+            (synthetic datasets, evaluation.py).
         """
         import time
 
-        from heuristic import alternate, kmeans_directions, random_function_labels, separability
+        from heuristic import alternate, assign, kmeans_directions, random_function_labels, separability
         from metrics import ClusterIntersection
 
         X, Y = self._prepare_fit(X, Y)
@@ -421,15 +425,18 @@ class HeuristicModel(UTAClusterModel):
             elapsed = time.perf_counter() - start
             if restart > 0 and self.time_limit and elapsed * (restart + 1) / restart > self.time_limit:
                 break  # the next restart would exceed the time budget
+            # k-means start, unless it (almost) repeats one already tried: then a random start
             start_kind, labels = "random", None
-            if restart % 2 == 0:  # k-means start, unless it repeats a start already tried
-                candidate = kmeans_directions(X, Y, self.n_clusters, self.rng_)
-                if all(rand_index(candidate, seen) < 0.99 for seen in kmeans_starts):
-                    start_kind, labels = "k-means", candidate
-                    kmeans_starts.append(candidate)
+            candidate = kmeans_directions(X, Y, self.n_clusters, self.rng_)
+            if groups is not None:  # majority vote inside each group
+                candidate = assign(np.eye(self.n_clusters)[candidate], groups)
+            if all(rand_index(candidate, seen) < 0.95 for seen in kmeans_starts):
+                start_kind, labels = "k-means", candidate
+                kmeans_starts.append(candidate)
             if labels is None:
-                labels = random_function_labels(D, self.n_clusters, self.rng_)
-            thetas, labels, n_iter = alternate(D, labels, self.n_clusters, self.epsilon, self.max_iter)
+                labels = random_function_labels(D, self.n_clusters, self.rng_, groups)
+            thetas, labels, n_iter = alternate(D, labels, self.n_clusters, self.epsilon, self.max_iter,
+                                               groups=groups)
             # First explain as many pairs as possible (rounded: near ties count as ties),
             # then prefer the partition whose least separable cluster has the largest margin.
             explained = float(np.mean((D @ thetas.T > 0).any(axis=1)))

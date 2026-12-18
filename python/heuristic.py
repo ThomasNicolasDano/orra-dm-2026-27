@@ -2,8 +2,8 @@
 
 The method, in one sentence: k-means where the "centre" of a cluster is a UTA function.
 
-1. Initialise the clusters, alternately by k-means on the directions (X - Y) / ||X - Y|| and by
-   K random UTA functions (each pair goes to the random function that prefers it most).
+1. Initialise the clusters by k-means on the directions (X - Y) / ||X - Y||; when a k-means start
+   repeats one already tried, by K random UTA functions (each pair goes to the one preferring it most).
 2. Alternate: fit one UTA function per cluster with a linear program (LP), then give each pair
    to the cluster with the largest margin u_k(x) - u_k(y) (the rule of predict_cluster).
 3. Restart from several initialisations and keep the run that explains the most training pairs,
@@ -88,17 +88,30 @@ def kmeans_directions(X, Y, n_clusters, rng, n_iter=50):
     return labels
 
 
-def random_function_labels(D, n_clusters, rng):
+def random_function_labels(D, n_clusters, rng, groups=None):
     """Assign each pair to the one of K random UTA functions that prefers it most.
 
     Very different from one start to the next (unlike k-means), which gives the selection by
     separability real alternatives to choose from.
     """
     thetas = rng.dirichlet(np.ones(D.shape[1]), size=n_clusters)
-    return np.argmax(D @ thetas.T, axis=1)
+    return assign(D @ thetas.T, groups)
 
 
-def alternate(D, labels, n_clusters, epsilon, max_iter=20, tol=1e-3):
+def assign(margins, groups=None):
+    """Cluster of each pair: the largest margin, or, if pairs come in groups (the 5 pairs of one
+    customer's choice), the cluster that explains the most pairs of the group (ties: total margin).
+    All pairs of a group then share their cluster."""
+    if groups is None:
+        return np.argmax(margins, axis=1)
+    score = (margins > 0) + 0.01 * margins
+    _, inverse = np.unique(groups, return_inverse=True)
+    total = np.zeros((inverse.max() + 1, margins.shape[1]))
+    np.add.at(total, inverse, score)
+    return np.argmax(total, axis=1)[inverse]
+
+
+def alternate(D, labels, n_clusters, epsilon, max_iter=20, tol=1e-3, groups=None):
     """Alternate LP fits and reassignments until (almost) no pair changes cluster.
 
     Returns
@@ -114,7 +127,7 @@ def alternate(D, labels, n_clusters, epsilon, max_iter=20, tol=1e-3):
     for it in range(1, max_iter + 1):
         thetas = np.array([fit_cluster_lp(D[labels == k], epsilon) for k in range(n_clusters)])
         margins = D @ thetas.T
-        new = np.argmax(margins, axis=1)
+        new = assign(margins, groups)
         for k in range(n_clusters):  # an empty cluster takes the worst explained pairs
             if not np.any(new == k):
                 worst = np.argsort(margins.max(axis=1))[: len(D) // (2 * n_clusters)]

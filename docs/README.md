@@ -32,6 +32,10 @@ Socle commun : `../python/Socle_commun.pdf` (rapport autosuffisant, 12 pages : c
 conséquences, où dans le code, et l'orchestration de la suite). Généré par `socle/build_socle.py`
 (`pip install reportlab`, polices Segoe UI sous Windows, Liberation ou DejaVu sous Linux).
 
+Heuristique : `heuristique/Heuristique.pdf` (5 pages : construction pas à pas de `HeuristicModel`, de la méthode naïve
+à la méthode retenue, pistes écartées, voitures). Généré par `heuristique/build_heuristique.py` à partir de
+`results/heuristic_study.csv` et `results/cars_study.csv`.
+
 Notes de travail (dans `notes/`) :
 
 | Fichier | Contenu |

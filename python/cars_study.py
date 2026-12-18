@@ -50,37 +50,34 @@ def main():
     names, cid = meta["feature_names"], meta["choice_id"]
     tr, te = split_by_choice(cid)
     rows, models = [], {}
-    for K in (1, 2, 3, 4):
+    for K, grouped in ((1, False), (2, False), (3, False), (4, False), (2, True), (3, True), (4, True)):
         model = HeuristicModel(n_clusters=K, n_init=3)
         t = time.time()
-        model.fit(X[tr], Y[tr])
+        model.fit(X[tr], Y[tr], groups=cid[tr] if grouped else None)
         pe, acc = choice_metrics(model.predict_utility(X[te]), model.predict_utility(Y[te]), cid[te])
         rand = [choice_metrics(f.utility(X[te]), f.utility(Y[te]), cid[te])
                 for f in (random_uta(X.shape[1], K, 5, rng=np.random.default_rng(s)) for s in range(10))]
-        rows.append(dict(K=K, test_pe=round(pe, 4), test_choice_acc=round(acc, 4),
+        rows.append(dict(K=K, pairs_grouped_by_choice=grouped, test_pe=round(pe, 4), test_choice_acc=round(acc, 4),
                          random_pe=round(np.mean([r[0] for r in rand]), 4),
                          random_choice_acc=round(np.mean([r[1] for r in rand]), 4),
                          seconds=round(time.time() - t, 1)))
-        models[K] = model
+        models[(K, grouped)] = model
         print(rows[-1], flush=True)
     with open(CSV, "w", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
 
-    # Interpretation for K = 3: criteria weights and customer profile of each cluster
-    model = models[3]
+    # Interpretation for K = 3 (pairs grouped by choice): criteria weights and customer profile of each cluster
+    model = models[(3, True)]
     print("\nWeights of the criteria (K = 3):")
     order = np.argsort(-model.criteria_weights.max(axis=0))
     for i in order[:10]:
         print(f"  {names[i]:>18}: " + "  ".join(f"{w:.2f}" for w in model.criteria_weights[:, i]))
-    # A training choice belongs to the cluster with the largest total margin over its 5 pairs
-    margins = model.predict_utility(X[tr]) - model.predict_utility(Y[tr])
-    choices, inverse = np.unique(cid[tr], return_inverse=True)
-    total = np.zeros((len(choices), 3))
-    np.add.at(total, inverse, margins)
-    labels = np.argmax(total, axis=1)
-    customer = meta["customer"][tr][np.unique(inverse, return_index=True)[1]]
+    # All pairs of a choice share their cluster: one label per training choice
+    _, first = np.unique(cid[tr], return_index=True)
+    labels = model.labels_[first]
+    customer = meta["customer"][tr][first]
     print("\nCustomer profile per cluster (share of choices, mean of", CUSTOMER_FEATURES, "):")
     for k in range(3):
         print(f"  cluster {k}: {np.mean(labels == k):.2f}  " +
