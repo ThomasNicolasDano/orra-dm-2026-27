@@ -3,7 +3,7 @@
 Why: on dataset_4 and dataset_10 we only know the true clusters Z, not the true utility
 functions. Here we know everything, so we can check that a model recovers the functions, test
 small instances that fit in the restricted Gurobi license (cloud sessions), and simulate the
-"new test set of the same format" the teachers will use. Rationale in `python/Socle_commun.pdf`.
+"new test set of the same format" the teachers will use. Rationale in `0_socle_commun/Socle_commun.pdf`.
 """
 
 import numpy as np

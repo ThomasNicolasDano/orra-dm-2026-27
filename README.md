@@ -8,6 +8,20 @@ Auriau Vincent,
 Belahcene Khaled,
 Mousseau Vincent
 
+## Organisation de ce dépôt
+
+| Dossier | Contenu |
+|---|---|
+| `python/` | Le code noté : `TwoClustersMIP` et `HeuristicModel` dans `models.py`, et les modules qu'ils importent |
+| `0_socle_commun/` | Conventions communes aux deux modèles, rapport `Socle_commun.pdf` |
+| `1_mip/` | Partie MIP : formulation, étude de epsilon |
+| `2_heuristique/` | Partie heuristique : rapport `Heuristique.pdf`, scripts d'étude, résultats, figures |
+| `3_evaluation/` | Validation et comparaison des deux modèles |
+| `4_rapport_et_oral/` | Rapport final et slides |
+| `tests/`, `results/` | Tests automatiques (`python -m pytest`), journal des expériences |
+
+Chaque dossier de partie a un `README.md` qui dit où est quoi et comment tout relancer.
+
 ## Table of Contents
 - [Repository Usage](#repository-usage)
 - [Tasks](#tasks)

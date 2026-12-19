@@ -2,7 +2,7 @@
 
 This module is the single source of truth for everything both models (TwoClustersMIP and
 HeuristicModel) must compute in the same way. The rationale of each convention is written in
-`python/Socle_commun.pdf`. Notations follow the project statement:
+`0_socle_commun/Socle_commun.pdf`. Notations follow the project statement:
 
     K clusters (index k), n criteria (index i), L pieces (index l), P pairs (index j).
     x_i^0 < x_i^1 < ... < x_i^L are the breakpoints of criterion i.

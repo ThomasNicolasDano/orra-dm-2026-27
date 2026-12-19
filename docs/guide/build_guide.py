@@ -249,8 +249,9 @@ def build():
     s += h1("Pour aller plus loin")
     s.append(P("Tout est dans le dépôt, dossier <i>docs/notes/</i> : <b>installation.md</b> (poste Windows et licence Gurobi), "
                "<b>organisation.md</b> (branches et règles git), <b>constats_donnees.md</b> (ce qu'on a mesuré sur les données), "
-               "<b>plan_heuristique.md</b> (méthode proposée), <b>slides_cours.md</b> (le cours UTA) et "
-               "<b>synthese_documents.md</b> (sujet et article de 1982).", CELL))
+               "<b>slides_cours.md</b> (le cours UTA) et <b>synthese_documents.md</b> (sujet et article de 1982). "
+               "Le travail de chaque partie est dans son dossier à la racine (<i>0_socle_commun/</i> à "
+               "<i>4_rapport_et_oral/</i>).", CELL))
 
     s.append(PageBreak())
 

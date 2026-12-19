@@ -1,6 +1,6 @@
 """Diagnostics of a dataset that use the ground truth Z. NEVER imported by a model.
 
-They answer questions that shape the shared conventions (python/Socle_commun.pdf):
+They answer questions that shape the shared conventions (0_socle_commun/Socle_commun.pdf):
 
 1. With the true clusters, can L pieces explain every pair, and with which largest margin?
    (choice of L and of epsilon)

@@ -1,7 +1,8 @@
 # Plan de l'heuristique (`HeuristicModel`)
 
 Branche : `heuristique`. Fichier : `python/models.py`, classe `HeuristicModel` (et `python/cars_data.py` pour les voitures).
-Ce document est une proposition : rien n'est implémenté, le choix final est à valider.
+**Document historique (plan initial).** La méthode a été implémentée et testée : la version retenue, les écarts à ce
+plan et leurs raisons sont dans `Heuristique.pdf` (même dossier).
 
 ## Objectif
 

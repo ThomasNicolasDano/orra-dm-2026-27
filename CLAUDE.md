@@ -34,10 +34,22 @@ Les rafraîchir : `powershell -ExecutionPolicy Bypass -File docs\cours\sync_slid
 ## Socle commun (à lire avant de coder un modèle)
 
 Tout ce que le MIP et l'heuristique partagent est dans le socle, intégré dans master le 18/12/2026. Rapport complet et
-justification de chaque décision : `python/Socle_commun.pdf` (généré par `docs/socle/build_socle.py`).
-Résumé : `docs/notes/socle_commun.md`. Toute modification du socle passe par une pull request relue, tests verts.
+justification de chaque décision : `0_socle_commun/Socle_commun.pdf` (généré par `0_socle_commun/build_socle.py`).
+Résumé : `0_socle_commun/notes_socle_commun.md`. Toute modification du socle passe par une pull request relue, tests verts.
 
 ## Arborescence
+
+Un dossier par partie à la racine, chacun avec un `README.md` qui dit où est quoi :
+
+- `0_socle_commun/` : rapport PDF du socle, son script, son résumé
+- `1_mip/` : guide du rôle MIP ; y ranger formulation, étude de epsilon, résultats et figures du MIP
+- `2_heuristique/` : `Heuristique.pdf`, guide, plan initial, `etudes/` (scripts d'étude), `resultats/` (CSV), `figures/`
+- `3_evaluation/` : guide du rôle évaluation ; y ranger les comparaisons
+- `4_rapport_et_oral/` : guide, rapport final et slides
+
+Le code noté reste dans `python/` : `evaluation.py` n'ajoute que `python/` au chemin d'import et le sujet impose
+les classes dans `python/models.py`. Tout module importé par un modèle va donc dans `python/`, jamais dans un dossier
+de partie. Les scripts d'étude d'une partie ajoutent eux-mêmes `python/` à leur chemin.
 
 - `python/models.py` : `BaseModel` (profs, ne pas toucher), `UTAClusterModel` (classe mère commune du socle),
   `TwoClustersMIP` et `HeuristicModel` (chacun n'écrit que `fit`)
@@ -47,6 +59,8 @@ Résumé : `docs/notes/socle_commun.md`. Toute modification du socle passe par u
 - `python/synthetic.py` : données synthétiques à vérité connue
 - `python/diagnostics.py` : mesures qui utilisent Z (marge maximale par cluster). Jamais importé par un modèle
 - `python/plots.py` : figures communes (fonctions marginales)
+- `python/heuristic.py` : briques de `HeuristicModel` (LP d'un groupe, séparabilité, initialisations, alternance)
+- `results/runs.csv` : journal commun de toutes les expériences (écrit par `experiments.py`)
 - `tests/` : tests pytest (`python -m pytest`), aussi lancés par GitHub Actions
 - `python/data.py` : `Dataloader` (charge X, Y et Z)
 - `python/metrics.py` : `PairsExplained` et `ClusterIntersection`
@@ -54,7 +68,7 @@ Résumé : `docs/notes/socle_commun.md`. Toute modification du socle passe par u
 - `data/dataset_4`, `data/dataset_10` : données synthétiques (git-lfs). `Z` = vrai cluster, **interdit pour l'apprentissage**, uniquement pour vérifier
 - `notebooks/` : exemples fournis (`example.ipynb`, `loading_cars_data.ipynb`)
 - `config/env.yml` : environnement conda `cs_td`. Toute nouvelle librairie doit y être ajoutée
-- `docs/` : cours, papiers, rapport, notes (voir `docs/README.md`). Les PDF de `docs/cours/` et `docs/papiers/` sont ignorés par git (repo public) : s'ils sont absents de la session, se fier aux résumés de `docs/README.md` ou demander à l'utilisateur de les renvoyer
+- `docs/` : cours, papiers, guides communs, notes (voir `docs/README.md`). Les PDF de `docs/cours/` et `docs/papiers/` sont ignorés par git (repo public) : s'ils sont absents de la session, se fier aux résumés de `docs/README.md` ou demander à l'utilisateur de les renvoyer
 
 ## Contraintes imposées par l'évaluation
 
@@ -103,10 +117,10 @@ Résumé : `docs/notes/socle_commun.md`. Toute modification du socle passe par u
 ## Organisation
 
 Trois branches : `heuristique` (Maxime), `mip`, `evaluation`. Répartition, règles git et calendrier :
-`docs/notes/organisation.md`. Plan technique de l'heuristique : `docs/notes/plan_heuristique.md`.
+`docs/notes/organisation.md`. Travail de l'heuristique : `2_heuristique/README.md`.
 Séances : 18 décembre 2026 et 18 janvier 2027. Date de l'oral non annoncée.
 Guide de projet (objectifs, rôles 1_MIP, 2_Heuristique, 3_Evaluation, calendrier, check de rendu) : `docs/guide/Guide_du_projet.pdf`.
-Guides détaillés dans le même dossier : `00_Comprendre_le_sujet`, `01_MIP`, `02_Heuristique`, `03_Evaluation`, `04_Rapport_et_oral` (PDF, générés par `build_guides.py`). À lire avant de coder ou de piloter une IA.
+Guides détaillés : `docs/guide/00_Comprendre_le_sujet.pdf`, puis un guide par rôle rangé dans le dossier de sa partie (`1_mip/Guide_MIP.pdf`, etc.), tous générés par `docs/guide/build_guides.py`. À lire avant de coder ou de piloter une IA.
 Conventions UTA communes aux deux modèles, figées par le socle (`python/uta.py`) : L pièces égales sur [0, 1] (points
 de cassure l/L), normalisation `u_i(0) = 0` et `somme des u_i(1) = 1`, monotonie croissante, epsilon par défaut **1e-4**
 (et non 1e-3, voir Décisions), big-M = 1 + epsilon (jamais 1000), interface `fit(X, Y)` et `predict_utility(X)` de forme
@@ -119,13 +133,13 @@ de cassure l/L), normalisation `u_i(0) = 0` et `somme des u_i(1) = 1`, monotonie
 - [x] Environnement Python et licence Gurobi (poste de Maxime)
 - [x] Chargeur de paires pour les voitures (`python/cars_data.py`)
 - [x] Plan de l'heuristique et organisation d'équipe (`docs/notes/`)
-- [x] Socle commun : module UTA, classe mère, harnais d'expériences, données synthétiques, tests, CI (`python/Socle_commun.pdf`)
-- [ ] Formulation mathématique du MIP (dans `docs/rapport/`)
+- [x] Socle commun : module UTA, classe mère, harnais d'expériences, données synthétiques, tests, CI (`0_socle_commun/Socle_commun.pdf`)
+- [ ] Formulation mathématique du MIP (dans `1_mip/`)
 - [ ] Implémentation de `TwoClustersMIP`
 - [ ] Validation sur `dataset_4`
-- [ ] Choix et implémentation de l'heuristique
-- [ ] Validation sur `dataset_10`
-- [ ] Application aux données voitures
+- [x] Choix et implémentation de l'heuristique (branche `heuristique`, `2_heuristique/Heuristique.pdf`)
+- [x] Validation sur `dataset_10` (test : pe 0,997, ci 0,979, environ 240 s)
+- [x] Application aux données voitures (première analyse, `2_heuristique/etudes/cars_study.py`)
 - [ ] Rapport
 - [ ] Slides
 
@@ -133,7 +147,7 @@ de cassure l/L), normalisation `u_i(0) = 0` et `somme des u_i(1) = 1`, monotonie
 
 Notez ici les choix de modélisation et leur justification (ex : formulation de l'objectif, valeur de epsilon, méthode d'initialisation de l'heuristique).
 
-Décisions du socle commun (détail et preuves dans `python/Socle_commun.pdf`) :
+Décisions du socle commun (détail et preuves dans `0_socle_commun/Socle_commun.pdf`) :
 
 - D1. Paramètres canoniques : tableau `values` (K, n, L+1) des `u_i^k(x_i^l)`. Les incréments (K, n, L) sont acceptés en
   entrée de `_set_solution`, jamais stockés.
@@ -152,3 +166,17 @@ Décisions du socle commun (détail et preuves dans `python/Socle_commun.pdf`) :
   1,00 si paires « disputées » (K = 2), 0,675 pour K = 3 « disputées ». Nos jeux n'ont aucune paire dominée.
 - E2. Jamais de `np.random.seed` dans un modèle : `self.rng_` (graine 123). `experiments.evaluation_split` = découpage
   de `evaluation.py`.
+
+Décisions de l'heuristique (détail, versions successives et pistes écartées : `2_heuristique/Heuristique.pdf`) :
+
+- Méthode : k-means dont le centre est une UTA. Alternance « un LP par groupe (scipy HiGHS) / chaque paire au groupe
+  de plus grande marge », arrêt à moins de 0,1 % de changements ou 20 tours.
+- Départs : k-means sur les directions (X − Y)/||X − Y|| ; si un k-means répète un départ déjà vu (indice de Rand
+  > 0,95), départ par K fonctions UTA aléatoires. 10 départs au plus, budget 240 s.
+- Choix du départ sans Z : d'abord la part de paires expliquées (arrondie à 0,1 %), puis la séparabilité (marge maximale
+  du groupe le moins cohérent). Mesuré : la séparabilité suit le ci (corrélation 0,97) ; l'écart 1er/2e groupe est un
+  faux ami.
+- Écartés : pelures, marge dans le LP, sous-échantillonnage, LP discriminant, partitions aléatoires.
+- Voitures : `fit(X, Y, groups=choice_id)` met les 5 paires d'un choix dans le même groupe. pe y est gonflé par K
+  (K fonctions au hasard font déjà 0,81 pour K = 3) : mesurer aussi la part de choix où un groupe classe la voiture
+  choisie première, et comparer au hasard à K égal.

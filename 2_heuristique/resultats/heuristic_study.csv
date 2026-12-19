@@ -1,0 +1,26 @@
+dataset,version,train_pe,train_ci,test_pe,test_ci,seconds,note
+dataset_4,V0 une seule UTA,0.4963,0.4997,0.5375,0.4988,0.1,
+dataset_4,V1 k-means puis un LP par groupe,0.9106,0.8949,0.9225,0.9323,0.0,ci du k-means seul 0.798
+dataset_4,V2 alternance (init k-means),1.0,0.995,0.9925,0.99,0.3,
+dataset_4,V2' alternance (init aléatoire),0.6756,0.5297,0.695,0.5141,0.6,piste écartée
+dataset_4,Piste écartée : pelures,0.6438,0.5291,0.675,0.5072,0.2,
+dataset_4,"V3 3 départs, choix par séparabilité",1.0,0.995,0.9925,0.99,1.0,
+dataset_4,Piste écartée : LP discriminant,1.0,0.9988,0.9925,1.0,0.2,
+dataset_4,V5 finale : portefeuille + paires expliquées puis séparabilité,1.0,0.995,0.9925,0.99,5.6,10 départs
+dataset_4,Référence : vraie partition,1.0,0.9988,0.99,0.995,0.0,"utilise Z, plafond"
+dataset_10,V0 une seule UTA,0.6221,0.3333,0.6345,0.3333,35.7,
+dataset_10,V1 k-means puis un LP par groupe,0.9673,0.7906,0.9659,0.7896,2.4,ci du k-means seul 0.718
+dataset_10,V2 alternance (init k-means),0.9995,0.9272,0.9978,0.9258,13.1,
+dataset_10,V2' alternance (init aléatoire),0.9559,0.6102,0.9544,0.6058,71.8,piste écartée
+dataset_10,Piste écartée : pelures,0.6253,0.5596,0.6375,0.5613,65.9,
+dataset_10,"V3 8 départs, choix par séparabilité",1.0,0.9632,0.9983,0.9664,235.5,
+dataset_10,V5 finale : portefeuille + paires expliquées puis séparabilité,1.0,0.9757,0.9966,0.9786,246.3,8 départs
+dataset_10,Piste écartée : marge dans le LP,0.9993,0.9518,0.9994,0.9513,45.9,
+dataset_10,Piste écartée : sous-échantillon 4000,0.9502,0.6265,0.9528,0.6278,2.1,
+dataset_10,Référence : vraie partition,1.0,0.9765,0.9974,0.9758,0.9,"utilise Z, plafond"
+synthétique 0,V3 contre V5,,,,,,ci V3 0.755 ; ci V5 0.744
+synthétique 1,V3 contre V5,,,,,,ci V3 0.870 ; ci V5 0.870
+synthétique 2,V3 contre V5,,,,,,ci V3 0.730 ; ci V5 0.849
+synthétique 3,V3 contre V5,,,,,,ci V3 0.503 ; ci V5 0.503
+synthétique 4,V3 contre V5,,,,,,ci V3 0.822 ; ci V5 0.964
+synthétique 5,V3 contre V5,,,,,,ci V3 0.875 ; ci V5 0.890
