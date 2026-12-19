@@ -1,6 +1,6 @@
 """Small shared utilities: input checks, random generators, timing and logging.
 
-Rationale in `python/Socle_commun.pdf` (engineering decisions).
+Rationale in `0_socle_commun/Socle_commun.pdf` (engineering decisions).
 """
 
 import logging

@@ -4,9 +4,9 @@
 
 | Branche | Responsable | Périmètre | Fichiers principaux |
 |---|---|---|---|
-| `heuristique` | Maxime | `HeuristicModel`, jeu voitures, figures et analyse des clusters | `python/models.py` (classe HeuristicModel), `python/cars_data.py` |
-| `mip` | coéquipier 1 | formulation et code de `TwoClustersMIP`, étude de epsilon | `python/models.py` (classe TwoClustersMIP), `docs/rapport/` (partie MIP) |
-| `evaluation` | coéquipier 2 | validation, comparaisons, métriques en plus, figures, squelette du rapport et des slides | `evaluation.py`, `python/metrics.py`, `notebooks/`, `docs/rapport/` |
+| `heuristique` | Maxime | `HeuristicModel`, jeu voitures, figures et analyse des clusters | `python/models.py` (classe HeuristicModel), `python/heuristic.py`, dossier `2_heuristique/` |
+| `mip` | coéquipier 1 | formulation et code de `TwoClustersMIP`, étude de epsilon | `python/models.py` (classe TwoClustersMIP), dossier `1_mip/` |
+| `evaluation` | coéquipier 2 | validation, comparaisons, métriques en plus, figures, squelette du rapport et des slides | `evaluation.py`, `python/metrics.py`, `notebooks/`, dossiers `3_evaluation/` et `4_rapport_et_oral/` |
 
 Le rapport et l'oral sont communs : chacun écrit la partie qui correspond à sa branche, le coéquipier 2 assemble.
 
@@ -22,7 +22,7 @@ Le rapport et l'oral sont communs : chacun écrit la partie qui correspond à sa
 
 Le code partagé (conventions UTA, classe mère `UTAClusterModel`, harnais d'expériences, données synthétiques, tests) a été
 développé sur la branche `socle-commun` puis intégré dans master le 18 décembre 2026. Justifications :
-`python/Socle_commun.pdf`. Règles :
+`0_socle_commun/Socle_commun.pdf`. Règles :
 
 1. Toutes les branches partent de master **après** cette intégration. La branche `heuristique`, créée avant, fait
    `git merge master`. Les branches `mip` et `evaluation` se créent avec `git switch -c mip master`.

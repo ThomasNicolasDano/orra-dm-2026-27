@@ -8,7 +8,8 @@ Train and test are split BY CHOICE (the 5 pairs of a choice stay together). Two 
 
 Both are compared with K random UTA functions: if random functions already score high, the
 metric rewards the number of clusters, not what they learnt.
-Results: results/cars_study.csv. Run from the repository root: python python/cars_study.py
+Results: 2_heuristique/resultats/cars_study.csv. Run from the repository root:
+python 2_heuristique/etudes/cars_study.py
 """
 
 import csv
@@ -18,14 +19,14 @@ import time
 
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "python"))
 
 from cars_data import CUSTOMER_FEATURES, load_cars_pairs  # noqa: E402
 from experiments import ROOT  # noqa: E402
 from models import HeuristicModel  # noqa: E402
 from synthetic import random_uta  # noqa: E402
 
-CSV = os.path.join(ROOT, "results", "cars_study.csv")
+CSV = os.path.join(ROOT, "2_heuristique", "resultats", "cars_study.csv")
 
 
 def choice_metrics(Ux, Uy, choice_id):

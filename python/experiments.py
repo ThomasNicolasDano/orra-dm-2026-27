@@ -1,7 +1,7 @@
 """Shared experiment harness: load data, split like evaluation.py, measure, log results.
 
 Every number that goes into the report must come from `evaluate` / `run_experiment`, so that
-MIP and heuristic are measured with the same code. Rationale in `python/Socle_commun.pdf`.
+MIP and heuristic are measured with the same code. Rationale in `0_socle_commun/Socle_commun.pdf`.
 
 Command line (from the repository root):
 

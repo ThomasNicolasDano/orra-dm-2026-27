@@ -1,10 +1,10 @@
 """Replays the construction of the heuristic, version by version, for the report.
 
 Each version is the previous one plus one idea. The rejected ideas are here too. Z is used
-ONLY to score (cluster_intersection), never to fit. Results: results/heuristic_study.csv,
-figures: docs/heuristique/figures/. Run from the repository root (about 15 minutes):
+ONLY to score (cluster_intersection), never to fit. Results: 2_heuristique/resultats/heuristic_study.csv,
+figures: 2_heuristique/figures/. Run from the repository root (about 15 minutes):
 
-    python python/heuristic_study.py
+    python 2_heuristique/etudes/heuristic_study.py
 """
 
 import csv
@@ -16,7 +16,7 @@ import numpy as np
 from scipy import sparse
 from scipy.optimize import linprog
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "python"))
 
 import metrics  # noqa: E402
 from experiments import ROOT, evaluation_split, load_dataset  # noqa: E402
@@ -26,8 +26,8 @@ from synthetic import generate_pairs  # noqa: E402
 from uta import DEFAULT_EPSILON, pair_differences  # noqa: E402
 
 EPS = DEFAULT_EPSILON
-FIG_DIR = os.path.join(ROOT, "docs", "heuristique", "figures")
-CSV = os.path.join(ROOT, "results", "heuristic_study.csv")
+FIG_DIR = os.path.join(ROOT, "2_heuristique", "figures")
+CSV = os.path.join(ROOT, "2_heuristique", "resultats", "heuristic_study.csv")
 BLUE, ORANGE, AQUA, GREY = "#257de0", "#f47230", "#00b894", "#9a9a9a"
 CI = metrics.ClusterIntersection()
 

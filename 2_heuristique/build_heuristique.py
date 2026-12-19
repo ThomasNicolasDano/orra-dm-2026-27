@@ -1,8 +1,8 @@
-"""Builds docs/heuristique/Heuristique.pdf: how the heuristic was built, step by step.
+"""Builds 2_heuristique/Heuristique.pdf: how the heuristic was built, step by step.
 
-Run from the repository root:  python docs/heuristique/build_heuristique.py
-Numbers come from results/heuristic_study.csv (python/heuristic_study.py) and
-results/cars_study.csv (python/cars_study.py). Rerun those two scripts first if the code changes.
+Run from the repository root:  python 2_heuristique/build_heuristique.py
+Numbers come from resultats/heuristic_study.csv (etudes/heuristic_study.py) and
+resultats/cars_study.csv (etudes/cars_study.py). Rerun those two scripts first if the code changes.
 """
 
 import csv
@@ -10,8 +10,8 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
-sys.path.insert(0, os.path.join(ROOT, "docs", "socle"))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, "0_socle_commun"))
 
 from build_socle import (BLUE, GREEN, MUTED, ORANGE, PURPLE, SMALL, WARN, W, BaseDocTemplate,  # noqa: E402
                          Frame, KeepTogether, P, PageTemplate, Spacer, banner, callout, code_box,
@@ -25,7 +25,7 @@ CELL = style("hcell", fontSize=8.8, leading=12)
 
 
 def read(path):
-    with open(os.path.join(ROOT, "results", path), encoding="utf-8") as f:
+    with open(os.path.join(HERE, "resultats", path), encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
@@ -277,8 +277,8 @@ garder le meilleur depart selon cet ordre
         "fonctions plus nuancées, au prix d'un LP un peu plus lourd.",
     ], color=MUTED)
     s.append(Spacer(1, 6))
-    s.append(P("Reproduire : <i>python python/heuristic_study.py</i> (environ 15 min) et <i>python python/cars_study.py</i>, "
-               "puis <i>python docs/heuristique/build_heuristique.py</i>. Code : <i>python/heuristic.py</i> (briques) et "
+    s.append(P("Reproduire : <i>python 2_heuristique/etudes/heuristic_study.py</i> (environ 15 min) et <i>python 2_heuristique/etudes/cars_study.py</i>, "
+               "puis <i>python 2_heuristique/build_heuristique.py</i>. Code : <i>python/heuristic.py</i> (briques) et "
                "<i>HeuristicModel</i> dans <i>python/models.py</i>.", SMALL))
     return s
 

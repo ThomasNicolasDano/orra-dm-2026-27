@@ -2,7 +2,7 @@
 
 Branche : `heuristique`. Fichier : `python/models.py`, classe `HeuristicModel` (et `python/cars_data.py` pour les voitures).
 **Document historique (plan initial).** La méthode a été implémentée et testée : la version retenue, les écarts à ce
-plan et leurs raisons sont dans `docs/heuristique/Heuristique.pdf`.
+plan et leurs raisons sont dans `Heuristique.pdf` (même dossier).
 
 ## Objectif
 

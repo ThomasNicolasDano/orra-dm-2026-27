@@ -21,7 +21,7 @@ def test_lp_explains_a_single_coherent_group():
 
 def test_recovers_two_synthetic_clusters():
     # Distinct decision makers (low Dirichlet concentration): the easy, well-posed case.
-    # Nearly identical ones are a known limit, documented in docs/heuristique/Heuristique.pdf.
+    # Nearly identical ones are a known limit, documented in 2_heuristique/Heuristique.pdf.
     X, Y, Z, truth = generate_pairs(1000, 4, 2, concentration=0.3, seed=0)
     model = HeuristicModel(n_clusters=2, n_init=4).fit(X, Y)
     assert metrics.PairsExplained().from_model(model, X, Y) > 0.98

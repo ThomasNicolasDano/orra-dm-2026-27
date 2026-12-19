@@ -185,7 +185,7 @@ class UTAClusterModel(BaseModel):
     2. find the breakpoint values u_i^k(x_i^l), with its own method (MIP, heuristic...),
     3. end with `self._set_solution(values=..., labels=..., **info)` and `return self`.
 
-    Rationale of every convention: `python/Socle_commun.pdf`.
+    Rationale of every convention: `0_socle_commun/Socle_commun.pdf`.
 
     Parameters
     ----------
@@ -371,7 +371,7 @@ class HeuristicModel(UTAClusterModel):
     3. Restart from n_init initialisations (within time_limit) and keep the run that explains the
        most training pairs, ties broken by separability (margin of the least separable cluster).
 
-    Building blocks in python/heuristic.py, reasoning in docs/heuristique/Heuristique.pdf.
+    Building blocks in python/heuristic.py, reasoning in 2_heuristique/Heuristique.pdf.
     """
 
     def __init__(self, n_clusters=3, n_pieces=DEFAULT_N_PIECES, epsilon=DEFAULT_EPSILON,

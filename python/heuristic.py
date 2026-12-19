@@ -9,7 +9,7 @@ The method, in one sentence: k-means where the "centre" of a cluster is a UTA fu
 3. Restart from several initialisations and keep the run that explains the most training pairs,
    ties broken by separability: the margin of its least separable cluster (no ground truth used).
 
-Why each step, and the methods we tried before: docs/heuristique/Heuristique.pdf.
+Why each step, and the methods we tried before: 2_heuristique/Heuristique.pdf.
 All functions work on the encoded differences D (uta.pair_differences, basis "increments"):
 u_k(x_j) - u_k(y_j) = D[j] @ theta_k, theta_k >= 0, sum(theta_k) = 1.
 """

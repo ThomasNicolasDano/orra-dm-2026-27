@@ -1,6 +1,6 @@
-"""Builds python/Socle_commun.pdf, the rationale of the shared foundation of the project.
+"""Builds 0_socle_commun/Socle_commun.pdf, the rationale of the shared foundation of the project.
 
-Run from the repository root:  python docs/socle/build_socle.py
+Run from the repository root:  python 0_socle_commun/build_socle.py
 Requires reportlab. Fonts: Segoe UI on Windows, Liberation Sans or DejaVu Sans on Linux and macOS.
 The numbers quoted in the text come from python/diagnostics.py and the tests: rerun them if the
 data or the code change.
@@ -19,8 +19,8 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Frame, KeepTogether, PageBreak,
                                 PageTemplate, Paragraph, Spacer, Table, TableStyle)
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUTPUT = os.path.join(ROOT, "python", "Socle_commun.pdf")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUTPUT = os.path.join(ROOT, "0_socle_commun", "Socle_commun.pdf")
 
 # ---------------------------------------------------------------- fonts (first family found wins)
 FAMILIES = [
@@ -584,7 +584,9 @@ def story():
          ["python/plots.py", "Figures communes (fonctions marginales)", "Branche evaluation"],
          ["python/cars_data.py", "Paires de préférences des voitures", "Branche heuristique"],
          ["tests/", "Tests automatiques (pytest)", "Tous : un test par fonction ajoutée"],
-         ["results/runs.csv", "Journal versionné des expériences", "Écrit par experiments.py"]],
+         ["results/runs.csv", "Journal versionné des expériences", "Écrit par experiments.py"],
+         ["0_socle_commun/ à 4_rapport_et_oral/", "Un dossier par partie : rapport PDF, scripts d'étude, résultats, "
+          "figures et guide. Le code noté reste dans python/ (exigence de evaluation.py)", "Chacun dans le sien"]],
         [37 * mm, W - 37 * mm - 42 * mm, 42 * mm]))
 
     s += decision(
@@ -794,7 +796,7 @@ print(model.describe())
          ["cluster prédit", "model.predict_cluster(X, Y)", "argmax de la marge"]],
         [48 * mm, 72 * mm, W - 120 * mm]))
     s.append(Spacer(1, 8))
-    s.append(P("Ce document est généré par <i>docs/socle/build_socle.py</i>. Les chiffres cités viennent de "
+    s.append(P("Ce document est généré par <i>0_socle_commun/build_socle.py</i>. Les chiffres cités viennent de "
                "<i>python/diagnostics.py</i> et des tests : si les données ou le socle changent, relancer les deux "
                "puis régénérer le PDF.", SMALL))
     return s

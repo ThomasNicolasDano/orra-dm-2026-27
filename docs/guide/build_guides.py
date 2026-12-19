@@ -1,4 +1,4 @@
-"""Generate the five detailed guides in docs/guide/ (00 to 04).
+"""Generate the five detailed guides: 00 in docs/guide/, the others in the folder of their part.
 
 Requires reportlab and the Segoe UI fonts (Windows). Shared layout lives in guide_kit.py.
 Usage: python docs/guide/build_guides.py [path to a folder containing reportlab]
@@ -23,7 +23,17 @@ REPERE = ("Repères indicatifs mesurés sur des prototypes jetables (une graine,
           "À refaire avec le vrai code : ils servent à calibrer les attentes, pas à les citer dans le rapport.")
 
 
+# Each role guide sits in the folder of its part; 00 stays in docs/guide/.
+ROOT = os.path.dirname(os.path.dirname(HERE))
+PLACES = {"01_MIP.pdf": ("1_mip", "Guide_MIP.pdf"),
+          "02_Heuristique.pdf": ("2_heuristique", "Guide_heuristique.pdf"),
+          "03_Evaluation.pdf": ("3_evaluation", "Guide_evaluation.pdf"),
+          "04_Rapport_et_oral.pdf": ("4_rapport_et_oral", "Guide_rapport_et_oral.pdf")}
+
+
 def out(name):
+    if name in PLACES:
+        return os.path.join(ROOT, *PLACES[name])
     return os.path.join(HERE, name)
 
 
@@ -530,7 +540,7 @@ def build_04():
     s += h1("Les étapes", c)
     s.append(step_block(1, "Figer le plan et les notations dès maintenant",
                         "Un rapport écrit à la fin par trois personnes se lit comme trois rapports.",
-                        "Créer le squelette dans docs/rapport/ avec les titres ci-dessus et un tableau de notations unique.",
+                        "Créer le squelette dans 4_rapport_et_oral/ avec les titres ci-dessus et un tableau de notations unique.",
                         "chaque section a un responsable et un premier paragraphe.", c))
     s.append(step_block(2, "Rédiger au fil de l'eau",
                         "Écrire à chaud garde les raisons des choix. À froid, on ne s'en souvient plus.",

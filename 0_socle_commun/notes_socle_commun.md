@@ -1,6 +1,6 @@
 # Socle commun : résumé
 
-Le détail (pourquoi chaque décision, conséquences, preuves chiffrées) est dans `python/Socle_commun.pdf`.
+Le détail (pourquoi chaque décision, conséquences, preuves chiffrées) est dans `Socle_commun.pdf` (même dossier).
 
 ## Ce qui est commun
 
@@ -47,5 +47,5 @@ python python/experiments.py --model heuristic --dataset dataset_10 --split eval
 ```
 
 ```bash
-python docs/socle/build_socle.py
+python 0_socle_commun/build_socle.py
 ```
